@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTasques } from './context/TasquesContext';
 import Targeta from './components/Targeta';
 import Comptador from './components/Comptador';
 import FormulariTasca from './components/FormulariTasca';

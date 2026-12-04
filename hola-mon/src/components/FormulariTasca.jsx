@@ -5,6 +5,7 @@ import Missatge from './Missatge';
 const MAX_CARACTERS = 80;
 
 export default function FormulariTasca({ onAfegir }) {
+  const { afegeixTasca } = useTasques();
   const [text, setText] = useState('');
   const [error, setError] = useState('');
 
@@ -24,6 +25,7 @@ export default function FormulariTasca({ onAfegir }) {
       return;
     }
 
+    afegeixTasca(net);
     onAfegir(net);
     setText('');
     setError('');
@@ -49,7 +51,9 @@ export default function FormulariTasca({ onAfegir }) {
           autoComplete="off"
           placeholder="Ex: Repassar props i estat..."
           aria-invalid={error ? 'true' : 'false'}
-          aria-describedby={error ? 'error-tasca comptador-caracters' : 'comptador-caracters'}
+          aria-describedby={
+            error ? 'error-tasca comptador-caracters' : 'comptador-caracters'
+          }
           onChange={canviaText}
           className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
         />
