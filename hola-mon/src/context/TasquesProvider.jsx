@@ -1,41 +1,51 @@
-import { useState } from 'react';
-import { TasquesContext } from './TasquesContext';
+import { useLocalStorage } from '../hooks/useLocalStorage';
+import { useTasques } from './TasquesContext';
+import { FiltreTasquesContext } from './FiltreTasquesContext';
 
-export default function TasquesProvider({ children }) {
-  const [tasques, setTasques] = useState([]);
+const CLAU_FILTRE = 'hola-mon.filtre';
+const FILTRES_VALIDS = ['totes', 'pendents', 'fetes'];
 
-  function afegeixTasca(text) {
-    const novaTasca = {
-      id: crypto.randomUUID(),
-      text,
-      feta: false,
-    };
+function esFiltreValid(valor) {
+  return FILTRES_VALIDS.includes(valor);
+}
 
-    setTasques((anteriors) => [...anteriors, novaTasca]);
-  }
+export default function FiltreTasquesProvider({ children }) {
+  const { tasques } = useTasques();
+  const [filtre, setFiltre] = useLocalStorage(
+    CLAU_FILTRE,
+    'totes',
+    esFiltreValid
+  );
 
-  function toggleTasca(id) {
-    setTasques((anteriors) =>
-      anteriors.map((tasca) =>
-        tasca.id === id ? { ...tasca, feta: !tasca.feta } : tasca
-      )
-    );
-  }
+  const pendents = tasques.filter((tasca) => !tasca.feta).length;
+  const fetes = tasques.length - pendents;
 
-  function eliminaTasca(id) {
-    setTasques((anteriors) => anteriors.filter((tasca) => tasca.id !== id));
+  const tasquesFiltrades = tasques.filter((tasca) => {
+    if (filtre === 'pendents') return !tasca.feta;
+    if (filtre === 'fetes') return tasca.feta;
+    return true;
+  });
+
+  let missatgeBuit = 'Encara no hi ha tasques. Afegeix-ne una.';
+
+  if (tasques.length > 0 && filtre === 'pendents') {
+    missatgeBuit = 'No hi ha tasques pendents. Bona feina!';
+  } else if (tasques.length > 0 && filtre === 'fetes') {
+    missatgeBuit = 'Encara no has marcat cap tasca com a feta.';
   }
 
   const value = {
-    tasques,
-    afegeixTasca,
-    toggleTasca,
-    eliminaTasca,
+    filtre,
+    canviaFiltre: setFiltre,
+    tasquesFiltrades,
+    pendents,
+    fetes,
+    missatgeBuit,
   };
 
   return (
-    <TasquesContext.Provider value={value}>
+    <FiltreTasquesContext.Provider value={value}>
       {children}
-    </TasquesContext.Provider>
+    </FiltreTasquesContext.Provider>
   );
 }
